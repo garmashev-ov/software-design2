@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "ru.mipt.software_design.services";
+
+service CurrencyService {
+  rpc GetRate (Empty) returns (RateResponse);
+}
+
+message Empty {}
+
+message RateResponse {
+  double rate = 1;
+}
