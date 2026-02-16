@@ -27,8 +27,12 @@ ext {
 
 dependencies {
 	implementation 'io.grpc:grpc-services'
+    implementation 'javax.annotation:javax.annotation-api:1.3.2'
 	implementation 'org.springframework.grpc:spring-grpc-spring-boot-starter'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    implementation 'org.springframework.cloud:spring-cloud-starter-zookeeper-discovery'
+    implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.grpc:spring-grpc-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -36,6 +40,7 @@ dependencies {
 dependencyManagement {
 	imports {
 		mavenBom "org.springframework.grpc:spring-grpc-dependencies:${springGrpcVersion}"
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:2025.1.1"
 	}
 }
 
@@ -58,16 +63,29 @@ protobuf {
 }
 import org.springframework.boot.gradle.tasks.run.BootRun
 
+//tasks.register("runServer", BootRun) {
+//    group = "application"
+//    mainClass.set("ru.mipt.software_design.services.CurrencyRateProviderApplication")
+//    classpath = sourceSets.main.runtimeClasspath
+//}
+//
+//tasks.register("runClient", BootRun) {
+//    group = "application"
+//    mainClass.set("ru.mipt.software_design.services.RatePrinterApplication")
+//    classpath = sourceSets.main.runtimeClasspath
+//}
 tasks.register("runServer", BootRun) {
     group = "application"
-    mainClass.set("ru.mipt.software_design.services.CurrencyRateProviderApplication")
+    mainClass.set("ru.mipt.software_design.server.CurrencyRateProviderApplication")
     classpath = sourceSets.main.runtimeClasspath
+    args = ["--spring.profiles.active=server"]
 }
 
 tasks.register("runClient", BootRun) {
     group = "application"
-    mainClass.set("ru.mipt.software_design.services.RatePrinterApplication")
+    mainClass.set("ru.mipt.software_design.client.RatePrinterApplication")
     classpath = sourceSets.main.runtimeClasspath
+    args = ["--spring.profiles.active=client"]
 }
 
 
