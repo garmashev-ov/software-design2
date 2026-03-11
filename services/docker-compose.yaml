@@ -1,0 +1,14 @@
+version: "3"
+
+services:
+  pact-broker:
+    image: pactfoundation/pact-broker
+    ports:
+      - "9292:9292"
+    environment:
+      PACT_BROKER_DATABASE_URL: "sqlite:///pact_broker.sqlite"
+
+  zookeeper:
+    image: zookeeper:latest
+    ports:
+      - "2181:2181"

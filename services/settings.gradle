@@ -1,0 +1,5 @@
+rootProject.name = 'services'
+
+include 'common'
+include 'server'
+include 'client'

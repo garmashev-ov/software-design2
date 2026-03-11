@@ -1,0 +1,15 @@
+spring:
+  cloud:
+    zookeeper:
+      connect-string: localhost:2181
+      discovery:
+        enabled: true
+        register: false
+server:
+  port: 0
+
+grpc:
+  client:
+    currency-service:
+      address: 'discovery:///currency-service'
+      negotiation-type: plaintext
