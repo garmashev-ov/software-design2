@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: client
+  cloud:
+    zookeeper:
+      connect-string: ${SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING:localhost:2181}
+      discovery:
+        enabled: true
+        register: false
+
+server:
+  port: ${SERVER_PORT:0}
+
+grpc:
+  client:
+    currency-service:
+      address: ${GRPC_CLIENT_CURRENCY_SERVICE_ADDRESS:discovery:///currency-service}
+      negotiation-type: plaintext
+
+client:
+  polling:
+    pair: ${CLIENT_POLLING_PAIR:USD/RUB}
+    interval-ms: ${CLIENT_POLLING_INTERVAL_MS:5000}
+    initial-delay-ms: ${CLIENT_POLLING_INITIAL_DELAY_MS:1000}
+
+observability:
+  service-name: ${OBSERVABILITY_SERVICE_NAME:${spring.application.name}}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  info:
+    build:
+      enabled: true
+  metrics:
+    tags:
+      service: ${observability.service-name}
+      application: ${spring.application.name}
+
+logging:
+  level:
+    ru.mipt.software_design.client: INFO
+  file:
+    name: logs/client.log

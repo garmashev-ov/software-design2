@@ -1,0 +1,77 @@
+startDelaySeconds: 0
+lowercaseOutputName: true
+lowercaseOutputLabelNames: true
+
+rules:
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>used'
+    name: jvm_memory_used_bytes
+    type: GAUGE
+    labels:
+      area: heap
+      id: total
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>committed'
+    name: jvm_memory_committed_bytes
+    type: GAUGE
+    labels:
+      area: heap
+      id: total
+  - pattern: 'java.lang<type=Memory><HeapMemoryUsage>max'
+    name: jvm_memory_max_bytes
+    type: GAUGE
+    labels:
+      area: heap
+      id: total
+  - pattern: 'java.lang<type=Memory><NonHeapMemoryUsage>used'
+    name: jvm_memory_used_bytes
+    type: GAUGE
+    labels:
+      area: nonheap
+      id: total
+  - pattern: 'java.lang<type=Memory><NonHeapMemoryUsage>committed'
+    name: jvm_memory_committed_bytes
+    type: GAUGE
+    labels:
+      area: nonheap
+      id: total
+  - pattern: 'java.lang<type=Memory><NonHeapMemoryUsage>max'
+    name: jvm_memory_max_bytes
+    type: GAUGE
+    labels:
+      area: nonheap
+      id: total
+  - pattern: 'java.lang<type=Threading><ThreadCount>'
+    name: jvm_threads_live_threads
+    type: GAUGE
+  - pattern: 'java.lang<type=ClassLoading><LoadedClassCount>'
+    name: jvm_classes_loaded_classes
+    type: GAUGE
+  - pattern: 'java.lang<type=OperatingSystem><ProcessCpuLoad>'
+    name: process_cpu_usage
+    type: GAUGE
+  - pattern: 'java.lang<type=Runtime><Uptime>'
+    name: process_uptime_seconds
+    type: GAUGE
+    valueFactor: 0.001
+  - pattern: 'java.lang<type=GarbageCollector,name=(.+)><CollectionCount>'
+    name: jvm_gc_collection_seconds_count
+    type: COUNTER
+    labels:
+      gc: "$1"
+  - pattern: 'java.lang<type=GarbageCollector,name=(.+)><CollectionTime>'
+    name: jvm_gc_collection_seconds_sum
+    type: COUNTER
+    valueFactor: 0.001
+    labels:
+      gc: "$1"
+  - pattern: 'org.apache.ZooKeeperService<name0=StandaloneServer_port(.*),name1=InMemoryDataTree><NodeCount>'
+    name: zookeeper_nodes_count
+    type: GAUGE
+    labels:
+      port: "$1"
+  - pattern: 'org.apache.ZooKeeperService<name0=StandaloneServer_port(.*),name1=Connections,name2=(.*),name3=(.*)><OutstandingRequests>'
+    name: zookeeper_outstanding_requests
+    type: GAUGE
+    labels:
+      port: "$1"
+      connection_type: "$2"
+      connection_id: "$3"
