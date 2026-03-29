@@ -5,11 +5,17 @@ plugins {
     id 'org.springframework.boot' version '3.5.11'
 }
 
+springBoot {
+    buildInfo()
+}
+
 dependencies {
     implementation project(':common')
     implementation 'net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE'
     implementation 'org.springframework.cloud:spring-cloud-starter-zookeeper-discovery'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
     implementation 'com.google.protobuf:protobuf-java-util:4.29.3'
     implementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
 

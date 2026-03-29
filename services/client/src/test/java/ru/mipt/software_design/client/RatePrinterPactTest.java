@@ -70,7 +70,7 @@ class RatePrinterPactTest {
     @Test
     void shouldReturnUsdRubRate(MockServer mockServer) throws Exception {
         HttpClient client = HttpClient.newHttpClient();
-        URI uri = URI.create(mockServer.getUrl() + query);
+        URI uri = URI.create(mockServer.getUrl() + "/api/rate?" + query);
 
         HttpRequest request = HttpRequest.newBuilder(uri).GET().build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());

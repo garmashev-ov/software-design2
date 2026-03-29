@@ -5,12 +5,18 @@ plugins {
     id 'au.com.dius.pact' version '4.6.17'
 }
 
+springBoot {
+    buildInfo()
+}
+
 dependencies {
     implementation project(':common')
     implementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
     implementation 'org.springframework.cloud:spring-cloud-starter-zookeeper-discovery'
     implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
     testImplementation 'au.com.dius.pact.consumer:junit5:4.6.17'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webflux'

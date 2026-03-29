@@ -1,5 +1,3 @@
-version: "3"
-
 services:
   pact-broker:
     image: pactfoundation/pact-broker
@@ -9,6 +7,113 @@ services:
       PACT_BROKER_DATABASE_URL: "sqlite:///pact_broker.sqlite"
 
   zookeeper:
-    image: zookeeper:latest
+    build:
+      context: .
+      dockerfile: docker/zookeeper.Dockerfile
+    container_name: zookeeper
+    environment:
+      JVMFLAGS: "-javaagent:/opt/jmx/jmx_prometheus_javaagent.jar=9404:/opt/jmx/config.yaml"
+      ZOO_4LW_COMMANDS_WHITELIST: "ruok,stat,srvr,mntr,conf"
     ports:
       - "2181:2181"
+      - "9404:9404"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -ec 'exec 3<>/dev/tcp/127.0.0.1/2181; echo ruok >&3; grep -q imok <&3'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  service1:
+    build:
+      context: .
+      dockerfile: docker/server.Dockerfile
+    container_name: service1
+    restart: on-failure
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING: "zookeeper:2181"
+      SPRING_CLOUD_ZOOKEEPER_DISCOVERY_INSTANCE_HOST: "service1"
+      SERVER_PORT: "8080"
+      GRPC_SERVER_PORT: "9090"
+      OBSERVABILITY_SERVICE_NAME: "service1"
+    ports:
+      - "8081:8080"
+      - "19091:9090"
+
+  service2:
+    build:
+      context: .
+      dockerfile: docker/server.Dockerfile
+    container_name: service2
+    restart: on-failure
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING: "zookeeper:2181"
+      SPRING_CLOUD_ZOOKEEPER_DISCOVERY_INSTANCE_HOST: "service2"
+      SERVER_PORT: "8080"
+      GRPC_SERVER_PORT: "9090"
+      OBSERVABILITY_SERVICE_NAME: "service2"
+    ports:
+      - "8082:8080"
+      - "19092:9090"
+
+  client:
+    build:
+      context: .
+      dockerfile: docker/client.Dockerfile
+    container_name: client
+    restart: on-failure
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+      pact-broker:
+        condition: service_started
+      service1:
+        condition: service_started
+      service2:
+        condition: service_started
+    environment:
+      SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING: "zookeeper:2181"
+      SERVER_PORT: "8080"
+      OBSERVABILITY_SERVICE_NAME: "client"
+      CLIENT_POLLING_PAIR: "USD/RUB"
+      CLIENT_POLLING_INTERVAL_MS: "5000"
+      CLIENT_POLLING_INITIAL_DELAY_MS: "1000"
+    ports:
+      - "8083:8080"
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    depends_on:
+      - client
+      - service1
+      - service2
+      - zookeeper
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: "admin"
+      GF_SECURITY_ADMIN_PASSWORD: "admin"
+      GF_PATHS_PROVISIONING: "/etc/grafana/provisioning"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro

@@ -11,6 +11,9 @@ subprojects {
     apply plugin: 'java'
     apply plugin: 'io.spring.dependency-management'
 
+    group = rootProject.group
+    version = rootProject.version
+
     repositories {
         mavenCentral()
     }

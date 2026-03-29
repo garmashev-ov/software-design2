@@ -8,8 +8,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 @EnableDiscoveryClient
 public class CurrencyRateProviderApplication {
 
-    static void main(String[] args) {
-        var context = SpringApplication.run(CurrencyRateProviderApplication.class, args);
+    public static void main(String[] args) {
+        SpringApplication.run(CurrencyRateProviderApplication.class, args);
     }
 }
-
