@@ -5,8 +5,16 @@ plugins {
     id 'org.springframework.boot' version '3.5.11'
 }
 
+def runtimeProfile = providers.gradleProperty("springProfilesActive")
+        .orElse(providers.environmentVariable("SPRING_PROFILES_ACTIVE"))
+        .orElse("dev")
+
 springBoot {
     buildInfo()
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'server.jar'
 }
 
 dependencies {
@@ -30,5 +38,5 @@ test {
 tasks.register('runServer', BootRun) {
     mainClass = 'ru.mipt.software_design.server.CurrencyRateProviderApplication'
     classpath = sourceSets.main.runtimeClasspath
-    args = ['--spring.profiles.active=server']
+    args = ["--spring.profiles.active=${runtimeProfile.get()}"]
 }

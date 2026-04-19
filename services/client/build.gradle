@@ -5,8 +5,16 @@ plugins {
     id 'au.com.dius.pact' version '4.6.17'
 }
 
+def runtimeProfile = providers.gradleProperty("springProfilesActive")
+        .orElse(providers.environmentVariable("SPRING_PROFILES_ACTIVE"))
+        .orElse("dev")
+
 springBoot {
     buildInfo()
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'client.jar'
 }
 
 dependencies {
@@ -38,5 +46,5 @@ test {
 tasks.register('runClient', BootRun) {
     mainClass = 'ru.mipt.software_design.client.RatePrinterApplication'
     classpath = sourceSets.main.runtimeClasspath
-    args = ['--spring.profiles.active=client']
+    args = ["--spring.profiles.active=${runtimeProfile.get()}"]
 }

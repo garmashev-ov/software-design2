@@ -25,47 +25,62 @@ services:
       start_period: 20s
 
   service1:
+    image: currency-service-server:local
     build:
       context: .
       dockerfile: docker/server.Dockerfile
+      args:
+        APP_JAR: server/build/libs/server.jar
     container_name: service1
     restart: on-failure
     depends_on:
       zookeeper:
         condition: service_healthy
     environment:
+      SPRING_PROFILES_ACTIVE: "prod"
       SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING: "zookeeper:2181"
       SPRING_CLOUD_ZOOKEEPER_DISCOVERY_INSTANCE_HOST: "service1"
       SERVER_PORT: "8080"
       GRPC_SERVER_PORT: "9090"
+      APP_SHUTDOWN_TIMEOUT: "10s"
+      GRPC_SERVER_SHUTDOWN_GRACE_PERIOD: "10s"
       OBSERVABILITY_SERVICE_NAME: "service1"
     ports:
       - "8081:8080"
       - "19091:9090"
 
   service2:
+    image: currency-service-server:local
     build:
       context: .
       dockerfile: docker/server.Dockerfile
+      args:
+        APP_JAR: server/build/libs/server.jar
     container_name: service2
     restart: on-failure
     depends_on:
       zookeeper:
         condition: service_healthy
     environment:
+      SPRING_PROFILES_ACTIVE: "prod"
       SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING: "zookeeper:2181"
       SPRING_CLOUD_ZOOKEEPER_DISCOVERY_INSTANCE_HOST: "service2"
       SERVER_PORT: "8080"
       GRPC_SERVER_PORT: "9090"
+      APP_SHUTDOWN_TIMEOUT: "10s"
+      GRPC_SERVER_SHUTDOWN_GRACE_PERIOD: "10s"
       OBSERVABILITY_SERVICE_NAME: "service2"
     ports:
       - "8082:8080"
       - "19092:9090"
 
   client:
+    image: currency-service-client:local
     build:
       context: .
       dockerfile: docker/client.Dockerfile
+      args:
+        APP_JAR: client/build/libs/client.jar
     container_name: client
     restart: on-failure
     depends_on:
@@ -78,8 +93,10 @@ services:
       service2:
         condition: service_started
     environment:
+      SPRING_PROFILES_ACTIVE: "prod"
       SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING: "zookeeper:2181"
       SERVER_PORT: "8080"
+      APP_SHUTDOWN_TIMEOUT: "10s"
       OBSERVABILITY_SERVICE_NAME: "client"
       CLIENT_POLLING_PAIR: "USD/RUB"
       CLIENT_POLLING_INTERVAL_MS: "5000"

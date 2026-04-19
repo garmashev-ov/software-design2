@@ -6,6 +6,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.event.EventListener;
+import org.springframework.context.event.ContextClosedEvent;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
@@ -32,6 +33,15 @@ class StartupLoggingListener {
                 version,
                 environment.getProperty("local.server.port", environment.getProperty("server.port", "unknown")),
                 environment.getProperty("grpc.client.currency-service.address", "unknown")
+        );
+    }
+
+    @EventListener(ContextClosedEvent.class)
+    void onShutdown() {
+        log.info(
+                "Application shutdown initiated: service={}, shutdownTimeout={}",
+                environment.getProperty("observability.service-name", "client"),
+                environment.getProperty("spring.lifecycle.timeout-per-shutdown-phase", "unknown")
         );
     }
 }

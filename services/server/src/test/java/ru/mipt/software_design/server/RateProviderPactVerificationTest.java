@@ -14,10 +14,10 @@ import org.junit.jupiter.api.TestTemplate;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
-import java.util.Map;
+import java.io.IOException;
 
 @Provider("rate-service")
-@PactBroker(url = "http://localhost:9292")
+@PactBroker(url = "${pactbroker.url:http://localhost:9292}")
 @ExtendWith(PactVerificationInvocationContextProvider.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class RateProviderPactVerificationTest {
@@ -26,14 +26,14 @@ class RateProviderPactVerificationTest {
     private int port;
 
     @BeforeAll
-    void startApplication() {
+    void startApplication() throws IOException {
         SpringApplication app = new SpringApplication(CurrencyRateProviderApplication.class);
-        app.setDefaultProperties(Map.of(
-                "server.port", "0",
-                "spring.profiles.active", "server"
-        ));
-        this.context = app.run();
-        this.port = context.getEnvironment().getProperty("local.server.port", Integer.class, 8080);
+        this.context = app.run(
+                "--server.port=0",
+                "--grpc.server.port=0",
+                "--spring.profiles.active=dev"
+        );
+        this.port = context.getEnvironment().getProperty("local.server.port", Integer.class, 0);
     }
 
     @AfterAll
