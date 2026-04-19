@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "ru.mipt.software_design.services";
+
+service CurrencyService {
+  rpc GetRate (RateRequest) returns (RateResponse);
+}
+
+message RateRequest {
+    repeated string pair = 6;
+    optional uint64 timestamp_from = 7;
+    optional uint64 timestamp_to = 8;
+    optional uint32 interval = 9;
+}
+
+message RateResponse {
+    repeated RateHistory items = 5;
+}
+
+message RateHistory {
+    string pair = 4;
+    repeated Rate rate = 3;
+}
+message Rate {
+  uint64 timestamp = 1;
+  double rate = 2;
+}

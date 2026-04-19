@@ -1,0 +1,13 @@
+spring:
+  cloud:
+    zookeeper:
+      connect-string: ${SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING}
+      discovery:
+        instance-host: ${SPRING_CLOUD_ZOOKEEPER_DISCOVERY_INSTANCE_HOST}
+
+grpc:
+  server:
+    port: ${GRPC_SERVER_PORT:9090}
+
+server:
+  port: ${SERVER_PORT:8080}

@@ -1,0 +1,50 @@
+import org.springframework.boot.gradle.tasks.run.BootRun
+
+plugins {
+    id 'org.springframework.boot' version "3.5.11"
+    id 'au.com.dius.pact' version '4.6.17'
+}
+
+def runtimeProfile = providers.gradleProperty("springProfilesActive")
+        .orElse(providers.environmentVariable("SPRING_PROFILES_ACTIVE"))
+        .orElse("dev")
+
+springBoot {
+    buildInfo()
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'client.jar'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
+    implementation 'org.springframework.cloud:spring-cloud-starter-zookeeper-discovery'
+    implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    testImplementation 'au.com.dius.pact.consumer:junit5:4.6.17'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
+}
+
+pact {
+    publish {
+        pactDirectory = file("$buildDir/pacts").absolutePath
+        pactBrokerUrl = 'http://localhost:9292'
+    }
+}
+
+test {
+    useJUnitPlatform()
+    finalizedBy 'pactPublish'
+}
+
+
+tasks.register('runClient', BootRun) {
+    mainClass = 'ru.mipt.software_design.client.RatePrinterApplication'
+    classpath = sourceSets.main.runtimeClasspath
+    args = ["--spring.profiles.active=${runtimeProfile.get()}"]
+}

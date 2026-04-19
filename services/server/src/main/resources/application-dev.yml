@@ -1,0 +1,13 @@
+spring:
+  cloud:
+    zookeeper:
+      connect-string: ${SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING:localhost:2181}
+      discovery:
+        instance-host: ${SPRING_CLOUD_ZOOKEEPER_DISCOVERY_INSTANCE_HOST:127.0.0.1}
+
+grpc:
+  server:
+    port: ${GRPC_SERVER_PORT:0}
+
+server:
+  port: ${SERVER_PORT:0}

@@ -1,0 +1,12 @@
+spring:
+  cloud:
+    zookeeper:
+      connect-string: ${SPRING_CLOUD_ZOOKEEPER_CONNECT_STRING:localhost:2181}
+
+server:
+  port: ${SERVER_PORT:0}
+
+grpc:
+  client:
+    currency-service:
+      address: ${GRPC_CLIENT_CURRENCY_SERVICE_ADDRESS:discovery:///currency-service}

@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: Currency Services
+    orgId: 1
+    folder: Currency Services
+    type: file
+    disableDeletion: false
+    editable: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards

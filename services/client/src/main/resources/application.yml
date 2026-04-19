@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: client
+  profiles:
+    default: dev
+  lifecycle:
+    timeout-per-shutdown-phase: ${APP_SHUTDOWN_TIMEOUT:10s}
+  cloud:
+    zookeeper:
+      discovery:
+        enabled: true
+        register: false
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: ${APP_SHUTDOWN_TIMEOUT:10s}
+
+client:
+  polling:
+    pair: ${CLIENT_POLLING_PAIR:USD/RUB}
+    interval-ms: ${CLIENT_POLLING_INTERVAL_MS:5000}
+    initial-delay-ms: ${CLIENT_POLLING_INITIAL_DELAY_MS:1000}
+
+server:
+  shutdown: graceful
+
+grpc:
+  client:
+    currency-service:
+      negotiation-type: plaintext
+
+observability:
+  service-name: ${OBSERVABILITY_SERVICE_NAME:${spring.application.name}}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  info:
+    build:
+      enabled: true
+  metrics:
+    tags:
+      service: ${observability.service-name}
+      application: ${spring.application.name}
+
+logging:
+  level:
+    ru.mipt.software_design.client: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} level=%-5p service=${observability.service-name} app=${spring.application.name} pid=${PID:-unknown} thread=%t logger=%logger{36} - %msg%n%wEx"
